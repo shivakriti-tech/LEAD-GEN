@@ -25,6 +25,28 @@ describe("countries", () => {
     expect(marketOf("xx").code).toBe("IN");
   });
 
+  it("covers Europe, Africa and more of Asia", async () => {
+    const { MARKETS, mobileIn } = await import("@/lib/markets");
+    const { normalizePhone } = await import("@/lib/util");
+    const { inCountry } = await import("@/lib/sources/webSearch");
+    for (const c of ["GB", "DE", "FR", "ZA", "NG", "KE", "SG", "PK"]) expect(MARKETS[c as keyof typeof MARKETS]).toBeDefined();
+    // every country's time zone is real
+    for (const m of Object.values(MARKETS)) expect(() => new Intl.DateTimeFormat("en", { timeZone: m.tz })).not.toThrow();
+    // phones read in their own country, and mobiles are told apart
+    expect(normalizePhone("082 555 1234", "ZA")).toBe("+27825551234");
+    expect(mobileIn("+27825551234")).toBe(true);
+    expect(mobileIn("+27215551234")).toBe(false); // Cape Town landline
+    expect(normalizePhone("07911 123456", "GB")).toBe("+447911123456");
+    expect(mobileIn("+447911123456")).toBe(true);
+    // Monday 10:00 in Johannesburg is office hours; Friday in Cairo isn't
+    expect(inOfficeHours(new Date("2026-10-05T08:00:00Z"), "ZA")).toBe(true);
+    expect(inOfficeHours(new Date("2026-10-09T08:00:00Z"), "EG")).toBe(false);
+    // a page names the country, or another name for it
+    await withCountry("DE", async () => expect(inCountry("example.com", "Wir sind in Deutschland", "Berlin")).toBe(true));
+    await withCountry("GB", async () => expect(inCountry("shop.co.uk", "", "Leeds")).toBe(true));
+    await withCountry("ZA", async () => expect(inCountry("example.com", "Proudly South African, based in South Africa", "Durban")).toBe(true));
+  });
+
   it("search engines are asked for results in the search's country", async () => {
     let body = "";
     vi.stubGlobal("fetch", async (_u: string, init: RequestInit) => ((body = String(init.body)), new Response(JSON.stringify({ organic: [] }))));

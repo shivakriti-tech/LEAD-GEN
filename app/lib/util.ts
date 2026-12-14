@@ -87,7 +87,7 @@ export function phonesInText(text: string, country = "IN"): string[] {
   return [...new Set(findPhoneNumbersInText(text.slice(0, 200_000), country.toUpperCase() as CountryCode).map((x) => x.number.number as string))];
 }
 
-/** True if the number is a mobile (reachable on WhatsApp): India, the Gulf, Australia, NZ. */
+/** True if the number is a mobile (reachable on WhatsApp): in any country the app searches whose mobile numbers can be told apart. */
 export const isMobile = (p?: string) => !!p && (/^\+91[6-9]\d{9}$/.test(p) || mobileIn(p));
 
 /** True if the number is an Indian landline (STD code + local number). */

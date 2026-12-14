@@ -49,7 +49,7 @@ export function webQueries(term: string, place: string, scope: "local" | "countr
 export function inCountry(domain: string, text: string, city: string): boolean {
   const m = currentMarket();
   if (m.tlds.some((t) => t !== "com" && t !== "net" && t !== "co" && domain.endsWith(`.${t}`))) return true;
-  const names = { US: ["united states", "usa", "u s a"], CA: ["canada"], AE: ["uae", "united arab emirates", "dubai"], SA: ["saudi arabia", "ksa"], QA: ["qatar"], KW: ["kuwait"], OM: ["oman"], BH: ["bahrain"], AU: ["australia"], NZ: ["new zealand"], IN: ["india"] }[m.code] ?? [m.name.toLowerCase()];
+  const names = [m.name, ...(m.aliases ?? [])].map(normalise);
   return mentionsPlace(text, city) || names.some((n) => ` ${normalise(text)} `.includes(` ${n} `));
 }
 

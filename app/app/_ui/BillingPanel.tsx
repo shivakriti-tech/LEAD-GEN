@@ -2,6 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { IconClose, IconReport } from "./icons";
+import { MARKETS } from "@/lib/markets";
+
+const CURRENCIES = [...new Set(Object.values(MARKETS).map((m) => m.currency.code))];
 
 /** A client's credits: balance, price per lead, top-ups, exclusive areas, history and statements. */
 
@@ -66,7 +69,7 @@ export function BillingPanel({ client, onClose }: { client: { id: string; name: 
             <div className="bill-grid">
               <label className="field"><span className="lbl">Credits per lead</span><input type="number" min={0} value={acc.creditsPerLead} onChange={(e) => set("creditsPerLead", Number(e.target.value))} /></label>
               <label className="field"><span className="lbl">Price per credit</span><input type="number" min={0} value={acc.pricePerCredit} onChange={(e) => set("pricePerCredit", Number(e.target.value))} /></label>
-              <label className="field"><span className="lbl">Currency</span><select value={acc.currency} onChange={(e) => set("currency", e.target.value)}>{["INR", "USD", "CAD", "AED", "SAR", "QAR", "KWD", "OMR", "BHD", "AUD", "NZD", "EUR", "GBP"].map((c) => <option key={c}>{c}</option>)}</select></label>
+              <label className="field"><span className="lbl">Currency</span><select value={acc.currency} onChange={(e) => set("currency", e.target.value)}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select></label>
               <label className="field"><span className="lbl">Tax %</span><input type="number" min={0} max={50} value={acc.taxRate} onChange={(e) => set("taxRate", Number(e.target.value))} /></label>
               <label className="field"><span className="lbl">Tax name</span><input type="text" value={acc.taxLabel} onChange={(e) => set("taxLabel", e.target.value)} /></label>
             </div>
