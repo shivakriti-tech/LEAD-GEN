@@ -41,6 +41,18 @@ describe("countries", () => {
     // Monday 10:00 in Johannesburg is office hours; Friday in Cairo isn't
     expect(inOfficeHours(new Date("2026-10-05T08:00:00Z"), "ZA")).toBe(true);
     expect(inOfficeHours(new Date("2026-10-09T08:00:00Z"), "EG")).toBe(false);
+    // Mexico, Brazil, Turkey, Indonesia
+    expect(zoneFor("MX", -117.04)).toBe("America/Tijuana");
+    expect(zoneFor("MX", -86.85)).toBe("America/Cancun");
+    expect(zoneFor("BR", -60.02)).toBe("America/Manaus"); // Manaus
+    expect(zoneFor("BR", -46.63)).toBe("America/Sao_Paulo");
+    expect(zoneFor("ID", 115.22)).toBe("Asia/Makassar"); // Bali
+    expect(normalizePhone("(11) 91234-5678", "BR")).toBe("+5511912345678");
+    expect(mobileIn("+5511912345678")).toBe(true);
+    expect(normalizePhone("0532 123 45 67", "TR")).toBe("+905321234567");
+    expect(mobileIn("+905321234567")).toBe(true);
+    expect(normalizePhone("0812-3456-7890", "ID")).toBe("+6281234567890");
+    await withCountry("BR", async () => expect(inCountry("example.com", "Entregamos em todo o Brasil", "Curitiba")).toBe(true));
     // a page names the country, or another name for it
     await withCountry("DE", async () => expect(inCountry("example.com", "Wir sind in Deutschland", "Berlin")).toBe(true));
     await withCountry("GB", async () => expect(inCountry("shop.co.uk", "", "Leeds")).toBe(true));

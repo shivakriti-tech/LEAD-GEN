@@ -8,7 +8,8 @@ export type CountryCode =
   | "IN" | "US" | "CA" | "AE" | "SA" | "QA" | "KW" | "OM" | "BH" | "AU" | "NZ"
   | "GB" | "IE" | "DE" | "FR" | "NL" | "BE" | "ES" | "PT" | "IT" | "CH" | "AT" | "SE" | "NO" | "DK" | "FI" | "PL"
   | "ZA" | "NG" | "KE" | "EG"
-  | "SG" | "MY" | "PH" | "PK" | "BD" | "LK";
+  | "SG" | "MY" | "PH" | "PK" | "BD" | "LK" | "ID"
+  | "TR" | "MX" | "BR";
 
 export interface Market {
   code: CountryCode;
@@ -28,7 +29,7 @@ export interface Market {
   cities: string[];
   /** Other names a web page may call the country by (lower case, letters and spaces only). */
   aliases?: string[];
-  group: "India" | "North America" | "Gulf" | "Australia & NZ" | "Europe" | "Africa" | "Asia";
+  group: "India" | "North America" | "Gulf" | "Australia & NZ" | "Latin America" | "Europe" | "Africa" | "Asia";
 }
 
 const MON_FRI = [1, 2, 3, 4, 5];
@@ -73,6 +74,10 @@ export const MARKETS: Record<CountryCode, Market> = {
   PK: { code: "PK", name: "Pakistan", cc: "pk", tlds: ["com.pk", "pk", "com"], currency: { code: "PKR", symbol: "Rs " }, tz: "Asia/Karachi", workDays: MON_FRI, mobile: /^\+923\d{9}$/, cities: ["Karachi", "Lahore", "Islamabad", "Rawalpindi", "Faisalabad"], group: "Asia" },
   BD: { code: "BD", name: "Bangladesh", cc: "bd", tlds: ["com.bd", "bd", "com"], currency: { code: "BDT", symbol: "৳" }, tz: "Asia/Dhaka", workDays: SUN_THU_SAT, mobile: /^\+8801[3-9]\d{8}$/, cities: ["Dhaka", "Chittagong", "Sylhet", "Khulna"], group: "Asia" },
   LK: { code: "LK", name: "Sri Lanka", cc: "lk", tlds: ["lk", "com"], currency: { code: "LKR", symbol: "Rs " }, tz: "Asia/Colombo", workDays: MON_FRI, mobile: /^\+947\d{8}$/, cities: ["Colombo", "Kandy", "Galle", "Negombo"], group: "Asia" },
+  ID: { code: "ID", name: "Indonesia", cc: "id", tlds: ["co.id", "id", "com"], currency: { code: "IDR", symbol: "Rp " }, tz: "Asia/Jakarta", workDays: MON_FRI, mobile: /^\+628\d{8,11}$/, cities: ["Jakarta", "Surabaya", "Bandung", "Medan", "Bali", "Semarang", "Makassar"], group: "Asia" },
+  TR: { code: "TR", name: "Turkey", cc: "tr", tlds: ["com.tr", "tr", "com"], currency: { code: "TRY", symbol: "₺" }, tz: "Europe/Istanbul", workDays: MON_FRI, mobile: /^\+905\d{9}$/, cities: ["Istanbul", "Ankara", "Izmir", "Bursa", "Antalya"], aliases: ["turkiye", "türkiye"], group: "Europe" },
+  MX: { code: "MX", name: "Mexico", cc: "mx", tlds: ["com.mx", "mx", "com"], currency: { code: "MXN", symbol: "MX$" }, tz: "America/Mexico_City", workDays: MON_FRI, cities: ["Mexico City", "Guadalajara", "Monterrey", "Puebla", "Tijuana", "Querétaro", "Cancún"], aliases: ["méxico"], group: "Latin America" },
+  BR: { code: "BR", name: "Brazil", cc: "br", tlds: ["com.br", "br", "com"], currency: { code: "BRL", symbol: "R$" }, tz: "America/Sao_Paulo", workDays: MON_FRI, mobile: /^\+55[1-9]{2}9\d{8}$/, cities: ["São Paulo", "Rio de Janeiro", "Belo Horizonte", "Brasília", "Curitiba", "Porto Alegre", "Salvador"], aliases: ["brasil"], group: "Latin America" },
 };
 
 export const marketOf = (code?: string): Market => MARKETS[(code?.toUpperCase() as CountryCode) ?? "IN"] ?? MARKETS.IN;
@@ -84,6 +89,9 @@ export function zoneFor(country: string | undefined, lng?: number): string {
   if (lng == null || !Number.isFinite(lng)) return m.tz;
   if (m.code === "US") return lng > -87.5 ? "America/New_York" : lng > -101 ? "America/Chicago" : lng > -115 ? (lng > -114 ? "America/Denver" : "America/Phoenix") : "America/Los_Angeles";
   if (m.code === "CA") return lng > -67 ? "America/Halifax" : lng > -90 ? "America/Toronto" : lng > -102 ? "America/Winnipeg" : lng > -120 ? "America/Edmonton" : "America/Vancouver";
+  if (m.code === "MX") return lng < -114.5 ? "America/Tijuana" : lng < -106 ? "America/Mazatlan" : lng > -88.2 ? "America/Cancun" : "America/Mexico_City";
+  if (m.code === "BR") return lng < -54 ? "America/Manaus" : "America/Sao_Paulo";
+  if (m.code === "ID") return lng > 127 ? "Asia/Jayapura" : lng > 114.5 ? "Asia/Makassar" : "Asia/Jakarta";
   if (m.code === "AU") return lng > 141 ? "Australia/Sydney" : lng > 129 ? "Australia/Adelaide" : "Australia/Perth";
   return m.tz;
 }
